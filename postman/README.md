@@ -3,10 +3,10 @@
 ## Import
 
 1. In Postman: **Import** → drop all three files:
-   - `GrossPay-BD.postman_collection.json`
-   - `GrossPay-BD-Test.postman_environment.json`
-   - `GrossPay-BD-Production.postman_environment.json`
-2. Select the **GrossPay BD — Test** environment (top-right) and fill in:
+   - `BangPay-BD.postman_collection.json`
+   - `BangPay-BD-Test.postman_environment.json`
+   - `BangPay-BD-Production.postman_environment.json`
+2. Select the **BangPay BD — Test** environment (top-right) and fill in:
 
 | Variable | Value |
 |---|---|

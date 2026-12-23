@@ -11,8 +11,8 @@ AMOUNT="${5:-25000.00}"
 REF="${6:-withdraw_bd_$(date +%s)}"
 if [[ -n "$ROUTING" ]]; then ROUTING_LINE=", \"routing_number\": \"$ROUTING\""; else ROUTING_LINE=""; fi
 
-curl -sS -X POST "$GROSSPAY_BASE_URL/payments/init" \
-  -H "Authorization: Bearer $GROSSPAY_API_KEY" \
+curl -sS -X POST "$BANGPAY_BASE_URL/payments/init" \
+  -H "Authorization: Bearer $BANGPAY_API_KEY" \
   -H "Content-Type: application/json" \
   -d @- <<JSON | pp
 {
@@ -23,7 +23,7 @@ curl -sS -X POST "$GROSSPAY_BASE_URL/payments/init" \
   "route_network": "$BANK",
   "merchant_ref": "$REF",
   "holder_ref": "${HOLDER_REF:-user_bd_001}",
-  "callback_uri": "${GROSSPAY_CALLBACK_URI:-https://webhook.site/your-uuid}",
+  "callback_uri": "${BANGPAY_CALLBACK_URI:-https://webhook.site/your-uuid}",
   "credit_details": { "account_number": "$ACCOUNT", "payee_title": "$TITLE"$ROUTING_LINE }
 }
 JSON

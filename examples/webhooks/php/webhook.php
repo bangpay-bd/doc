@@ -1,10 +1,10 @@
 <?php
 /**
- * GrossPay webhook receiver — plain PHP (7.4+ / 8.x, ext-openssl, ext-json)
+ * BangPay webhook receiver — plain PHP (7.4+ / 8.x, ext-openssl, ext-json)
  *
  * Local test:
- *   GROSSPAY_WEBHOOK_PUBLIC_KEY_FILE=/path/to/grosspay_webhook_public.pem \
- *   GROSSPAY_ALLOWED_IPS='*' php -S 127.0.0.1:3000 webhook.php
+ *   BANGPAY_WEBHOOK_PUBLIC_KEY_FILE=/path/to/bangpay_webhook_public.pem \
+ *   BANGPAY_ALLOWED_IPS='*' php -S 127.0.0.1:3000 webhook.php
  *
  * Production: point your callback_uri route at this file (nginx/Apache), keep the
  * public key outside the web root, and replace the JSON-file "db" with your database
@@ -38,7 +38,7 @@ function toCents(?string $amount): int {
 /**
  * What should be booked on the PLAYER's balance in the current state.
  * Always client_amount (paid / received by the customer) — never amount_posted,
- * which on payouts includes GrossPay's fee charged to the merchant balance.
+ * which on payouts includes BangPay's fee charged to the merchant balance.
  */
 function targetCents(array $e): int {
     if (!in_array($e['posting_state'] ?? null, ['posted', 'part_posted'], true)) return 0;
@@ -76,21 +76,21 @@ function applyEvent(array $e, array &$db): string {
 
 // ---- request handling -------------------------------------------------------
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-if ($path !== '/webhooks/grosspay') respond(404);
+if ($path !== '/webhooks/bangpay') respond(404);
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') respond(404); // never 405 here: 405 = "merchant refuses payment"
 
-$allowed = array_map('trim', explode(',', getenv('GROSSPAY_ALLOWED_IPS') ?: '136.148.218.118'));
+$allowed = array_map('trim', explode(',', getenv('BANGPAY_ALLOWED_IPS') ?: '136.148.218.118'));
 $ip = $_SERVER['REMOTE_ADDR'] ?? '';
 if (!in_array('*', $allowed, true) && !in_array($ip, $allowed, true)) {
-    error_log("grosspay: rejected webhook from $ip");
+    error_log("bangpay: rejected webhook from $ip");
     respond(403);
 }
 
 $raw = file_get_contents('php://input');               // raw bytes — verify BEFORE json_decode
-$publicKey = file_get_contents(getenv('GROSSPAY_WEBHOOK_PUBLIC_KEY_FILE'));
+$publicKey = file_get_contents(getenv('BANGPAY_WEBHOOK_PUBLIC_KEY_FILE'));
 if ($raw === false || $publicKey === false
     || !verifySignature($raw, $_SERVER['HTTP_SIGNATURE_V1'] ?? null, $publicKey)) {
-    error_log('grosspay: invalid signature');
+    error_log('bangpay: invalid signature');
     respond(401);
 }
 
@@ -98,7 +98,7 @@ $event = json_decode($raw, true);
 if (!is_array($event) || empty($event['payment_id'])) respond(400);
 
 try {
-    $dbFile = sys_get_temp_dir() . '/grosspay_example_db.json';
+    $dbFile = sys_get_temp_dir() . '/bangpay_example_db.json';
     $fh = fopen($dbFile, 'c+');
     flock($fh, LOCK_EX);
     $db = json_decode(stream_get_contents($fh) ?: '', true) ?: ['payments' => [], 'ledger' => []];
@@ -106,10 +106,10 @@ try {
     ftruncate($fh, 0); rewind($fh);
     fwrite($fh, json_encode($db));
     flock($fh, LOCK_UN); fclose($fh);
-    error_log("grosspay: [{$event['payment_id']}] " . ($event['merchant_ref'] ?? '') . ": $result");
+    error_log("bangpay: [{$event['payment_id']}] " . ($event['merchant_ref'] ?? '') . ": $result");
 } catch (Throwable $t) {
-    error_log('grosspay: processing failed: ' . $t->getMessage());
-    respond(503); // GrossPay will retry
+    error_log('bangpay: processing failed: ' . $t->getMessage());
+    respond(503); // BangPay will retry
 }
 
 respond(200);

@@ -2,7 +2,7 @@
 
 ← [Balance](09-balance.md) · Next: [Payment methods & networks](11-payment-methods.md) →
 
-Complete every item in the **Test** environment (`api-test.grosspayme.com`) before requesting Production credentials. Copy this file into your ticket and tick the boxes.
+Complete every item in the **Test** environment (`api-test.bang-pay.link`) before requesting Production credentials. Copy this file into your ticket and tick the boxes.
 
 ## 1. Configuration
 
@@ -44,7 +44,7 @@ Complete every item in the **Test** environment (`api-test.grosspayme.com`) befo
 - [ ] Handler is idempotent (duplicates do not double-credit)
 - [ ] Out-of-order events handled (late `queued` after `posted` is ignored)
 - [ ] Player balance booked from `client_amount` — never from `order_amount`, and never from `amount_posted` (on payouts it includes the fee)
-- [ ] `amount_posted` and fees used only to reconcile your merchant balance at GrossPay
+- [ ] `amount_posted` and fees used only to reconcile your merchant balance at BangPay
 - [ ] `returned` reverses previous credit/debit
 - [ ] `unposted → posted` (late confirmation) is accepted
 - [ ] Response `200` within a few seconds; heavy work is async
@@ -57,11 +57,11 @@ Complete every item in the **Test** environment (`api-test.grosspayme.com`) befo
 - [ ] Balance monitoring with alert threshold (`GET /partner/ledger_balance`)
 - [ ] Dispute flow for customers who paid but weren't credited (`POST /escalate`)
 - [ ] Logs include `payment_id`, `merchant_ref`, HTTP status, `fault.code` for every API call
-- [ ] Support team knows where to find a payment by `merchant_ref` / `payment_id` in the [merchant cabinet](https://cabinet.grosspayme.com)
+- [ ] Support team knows where to find a payment by `merchant_ref` / `payment_id` in the [merchant cabinet](https://cabinet.bang-pay.link)
 
 ## Test scenarios
 
-Run each scenario in Test and record the `payment_id`. Scenarios that depend on the payment outcome (T4, T10, T17) may need to be triggered by GrossPay support in Test — ask your manager, or cover them with signed test webhooks (W-scenarios below).
+Run each scenario in Test and record the `payment_id`. Scenarios that depend on the payment outcome (T4, T10, T17) may need to be triggered by BangPay support in Test — ask your manager, or cover them with signed test webhooks (W-scenarios below).
 
 | # | Scenario | Expected result in your system |
 |---|---|---|
@@ -97,4 +97,4 @@ Simulate with your own key pair ([how](05-webhooks.md#testing-webhooks)):
 | W6 | Your DB unavailable | `5xx`; after recovery the retry is processed once |
 | W7 | `unposted` → later `posted` | Credit applied once |
 
-When all boxes are ticked, send the list of test `payment_id`s to your GrossPay manager to request Production access.
+When all boxes are ticked, send the list of test `payment_id`s to your BangPay manager to request Production access.

@@ -9,7 +9,7 @@ Open a dispute when the result of a payment doesn't match reality — typically 
 `POST /payments/{payment_id}/escalate`
 
 - Content type: **`multipart/form-data`**
-- Path parameter: GrossPay `payment_id`
+- Path parameter: BangPay `payment_id`
 
 | Form field | Required | Description |
 |---|---|---|
@@ -19,7 +19,7 @@ Open a dispute when the result of a payment doesn't match reality — typically 
 ## Example
 
 ```bash
-curl -X POST https://api-test.grosspayme.com/v1/payments/01a15cf5-f7c2-78b1-9276-87ea2c018577/escalate \
+curl -X POST https://api-test.bang-pay.link/v1/payments/01a15cf5-f7c2-78b1-9276-87ea2c018577/escalate \
   -H "Authorization: Bearer $API_KEY" \
   -F "file1=@receipt.jpg" \
   -F "file2=@bkash_statement.pdf" \

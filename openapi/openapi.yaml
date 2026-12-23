@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: GrossPay API — Bangladesh (BDT)
+  title: BangPay API — Bangladesh (BDT)
   version: "1.1.0"
   description: |
     Merchant API for deposits (pay-in, `intent: debit`) and payouts
@@ -12,7 +12,7 @@ info:
       `wallet` without `route_network` = `bkash` (backward compatible).
 
     * All amounts are decimal **strings** (`"1000.00"`).
-    * Player balance: `client_amount`. Merchant balance: `amount_posted` (payouts include the GrossPay fee).
+    * Player balance: `client_amount`. Merchant balance: `amount_posted` (payouts include the BangPay fee).
     * Authentication: `Authorization: Bearer <API_KEY>` on every request
       (without the `Bearer ` prefix the request is rejected with `403`).
     * Pay-ins work only through the hosted payment page (`hosted_url`);
@@ -23,12 +23,12 @@ info:
 
     Full guide: see the `docs/` folder of this repository.
   contact:
-    name: GrossPay integration support
-    url: https://cabinet.grosspayme.com
+    name: BangPay integration support
+    url: https://cabinet.bang-pay.link
 servers:
-  - url: https://api-test.grosspayme.com/v1
+  - url: https://api-test.bang-pay.link/v1
     description: Test (stage)
-  - url: https://api.grosspayme.com/v1
+  - url: https://api.bang-pay.link/v1
     description: Production
 security:
   - bearerAuth: []
@@ -83,7 +83,7 @@ paths:
                   merchant_ref: order_bd_0001
                   holder_ref: user_bd_001
                   holder_name: Rahim Uddin
-                  callback_uri: https://your-site.com/webhooks/grosspay
+                  callback_uri: https://your-site.com/webhooks/bangpay
                   return_uri: https://your-site.com/deposit/finished
               debit_nagad:
                 summary: Pay-in — Nagad wallet with holder_account
@@ -96,7 +96,7 @@ paths:
                   holder_account: "01812345678"
                   merchant_ref: order_bd_0002
                   holder_ref: user_bd_001
-                  callback_uri: https://your-site.com/webhooks/grosspay
+                  callback_uri: https://your-site.com/webhooks/bangpay
                   return_uri: https://your-site.com/deposit/finished
               debit_banglaqr:
                 summary: Pay-in — BanglaQR (bKash)
@@ -108,7 +108,7 @@ paths:
                   route_network: bkash
                   merchant_ref: order_bd_0003
                   holder_ref: user_bd_001
-                  callback_uri: https://your-site.com/webhooks/grosspay
+                  callback_uri: https://your-site.com/webhooks/bangpay
                   return_uri: https://your-site.com/deposit/finished
               debit_card:
                 summary: Pay-in — card
@@ -119,7 +119,7 @@ paths:
                   route_kind: card
                   merchant_ref: order_bd_0004
                   holder_ref: user_bd_001
-                  callback_uri: https://your-site.com/webhooks/grosspay
+                  callback_uri: https://your-site.com/webhooks/bangpay
                   return_uri: https://your-site.com/deposit/finished
               credit:
                 summary: Pay-out — bKash wallet
@@ -131,7 +131,7 @@ paths:
                   route_network: bkash
                   merchant_ref: withdraw_bd_0001
                   holder_ref: user_bd_001
-                  callback_uri: https://your-site.com/webhooks/grosspay
+                  callback_uri: https://your-site.com/webhooks/bangpay
                   credit_details:
                     wallet_number: "01712345678"
                     payee_title: Rahim Uddin
@@ -145,7 +145,7 @@ paths:
                   route_network: nagad
                   merchant_ref: withdraw_bd_0002
                   holder_ref: user_bd_001
-                  callback_uri: https://your-site.com/webhooks/grosspay
+                  callback_uri: https://your-site.com/webhooks/bangpay
                   credit_details:
                     wallet_number: "01812345678"
                     payee_title: Rahim Uddin
@@ -159,7 +159,7 @@ paths:
                   route_network: "<bank_code>"
                   merchant_ref: withdraw_bd_0003
                   holder_ref: user_bd_001
-                  callback_uri: https://your-site.com/webhooks/grosspay
+                  callback_uri: https://your-site.com/webhooks/bangpay
                   credit_details:
                     account_number: "1234567890123"
                     payee_title: Rahim Uddin
@@ -276,7 +276,7 @@ paths:
       operationId: getPaymentState
       summary: Get payment state
       description: |
-        `{id}` is either the GrossPay `payment_id` or your `merchant_ref`.
+        `{id}` is either the BangPay `payment_id` or your `merchant_ref`.
 
         The state is cached on the API side — use webhooks to track changes and this endpoint
         for recovery and reconciliation.
@@ -284,7 +284,7 @@ paths:
         - in: path
           name: id
           required: true
-          description: GrossPay `payment_id` or your `merchant_ref` (URL-encoded)
+          description: BangPay `payment_id` or your `merchant_ref` (URL-encoded)
           schema:
             type: string
           examples:
@@ -455,7 +455,7 @@ components:
           type: string
           format: uri
           description: HTTPS URL for webhooks
-          example: https://your-site.com/webhooks/grosspay
+          example: https://your-site.com/webhooks/bangpay
 
     DebitRequest:
       description: Pay-in (deposit) via the hosted payment page
@@ -615,7 +615,7 @@ components:
           type: string
           nullable: true
           description: |
-            Posting on the merchant balance at GrossPay: pay-in — the customer's payment (the fee is then
+            Posting on the merchant balance at BangPay: pay-in — the customer's payment (the fee is then
             deducted from it); pay-out — debited from the merchant balance = payout + fee.
             Use for merchant-balance reconciliation, NOT for the player's balance.
           example: "15450.00"

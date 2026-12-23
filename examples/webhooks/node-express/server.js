@@ -1,12 +1,12 @@
 /**
- * GrossPay webhook receiver — Node.js + Express
+ * BangPay webhook receiver — Node.js + Express
  *
  *   npm install
- *   GROSSPAY_WEBHOOK_PUBLIC_KEY_FILE=/path/to/grosspay_webhook_public.pem node server.js
+ *   BANGPAY_WEBHOOK_PUBLIC_KEY_FILE=/path/to/bangpay_webhook_public.pem node server.js
  *
  * Env:
- *   GROSSPAY_WEBHOOK_PUBLIC_KEY_FILE  path to the PEM public key (required)
- *   GROSSPAY_ALLOWED_IPS              comma-separated, default 136.148.218.118 ("*" disables the check, tests only)
+ *   BANGPAY_WEBHOOK_PUBLIC_KEY_FILE  path to the PEM public key (required)
+ *   BANGPAY_ALLOWED_IPS              comma-separated, default 136.148.218.118 ("*" disables the check, tests only)
  *   TRUST_PROXY                       Express "trust proxy" setting if you run behind a load balancer
  *   PORT                              default 3000
  *
@@ -19,8 +19,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const express = require('express');
 
-const PUBLIC_KEY = fs.readFileSync(process.env.GROSSPAY_WEBHOOK_PUBLIC_KEY_FILE, 'utf8');
-const ALLOWED_IPS = (process.env.GROSSPAY_ALLOWED_IPS || '136.148.218.118').split(',').map((s) => s.trim());
+const PUBLIC_KEY = fs.readFileSync(process.env.BANGPAY_WEBHOOK_PUBLIC_KEY_FILE, 'utf8');
+const ALLOWED_IPS = (process.env.BANGPAY_ALLOWED_IPS || '136.148.218.118').split(',').map((s) => s.trim());
 const PORT = Number(process.env.PORT || 3000);
 
 const FINAL = new Set(['posted', 'part_posted', 'unposted', 'returned']);
@@ -50,7 +50,7 @@ function toCents(amount) {
 /**
  * How much should be booked on the PLAYER's balance for this payment in its current state.
  * Always client_amount (paid / received by the customer) — never amount_posted,
- * which on payouts includes GrossPay's fee charged to the merchant balance.
+ * which on payouts includes BangPay's fee charged to the merchant balance.
  */
 function targetCents(event) {
   if (event.posting_state !== 'posted' && event.posting_state !== 'part_posted') return 0;
@@ -88,7 +88,7 @@ const app = express();
 if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY);
 
 // IMPORTANT: raw body parser on this route only — the signature covers raw bytes.
-app.post('/webhooks/grosspay', express.raw({ type: '*/*', limit: '1mb' }), (req, res) => {
+app.post('/webhooks/bangpay', express.raw({ type: '*/*', limit: '1mb' }), (req, res) => {
   const ip = (req.ip || '').replace(/^::ffff:/, '');
   if (!ALLOWED_IPS.includes('*') && !ALLOWED_IPS.includes(ip)) {
     console.warn(`rejected webhook from ${ip}`);
@@ -114,7 +114,7 @@ app.post('/webhooks/grosspay', express.raw({ type: '*/*', limit: '1mb' }), (req,
     return res.sendStatus(200);
   } catch (err) {
     console.error('processing failed', err);
-    return res.sendStatus(503); // GrossPay will retry
+    return res.sendStatus(503); // BangPay will retry
   }
 });
 
@@ -122,7 +122,7 @@ app.post('/webhooks/grosspay', express.raw({ type: '*/*', limit: '1mb' }), (req,
 app.get('/debug/ledger', (_req, res) => res.json({ payments: Object.fromEntries(db), ledger }));
 
 if (require.main === module) {
-  app.listen(PORT, () => console.log(`GrossPay webhook receiver on :${PORT}/webhooks/grosspay`));
+  app.listen(PORT, () => console.log(`BangPay webhook receiver on :${PORT}/webhooks/bangpay`));
 }
 
 module.exports = { app, applyEvent, toCents, verifySignature };

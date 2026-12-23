@@ -17,7 +17,7 @@ The **payment object** is returned by `POST /payments/init`, by `GET /payments/{
 
 | Field | Type | Present | Description |
 |---|---|---|---|
-| `payment_id` | string (UUID) | always | GrossPay payment ID. Store it. |
+| `payment_id` | string (UUID) | always | BangPay payment ID. Store it. |
 | `merchant_ref` | string | always | Your ID from the request (idempotency key). |
 | `hosted_url` | string \| null | pay-in only | Hosted payment page URL. Not present for payouts. |
 | `posting_state` | string (enum) | always | Current state, see [below](#posting_state-values). |
@@ -26,7 +26,7 @@ The **payment object** is returned by `POST /payments/init`, by `GET /payments/{
 | `order_amount` | string (decimal) | always | Amount you requested. **Never changes.** |
 | `order_currency` | string | always | `"BDT"` |
 | `client_amount` | string (decimal) \| null | always (may be `null`) | **Amount on the customer's side**: pay-in — how much the customer actually paid; pay-out — how much the customer actually received. **Use it for the customer's (player's) balance.** `null` until the payment is booked. |
-| `amount_posted` | string (decimal) | after booking | **Posting on your merchant balance at GrossPay** (before / including the fee): pay-in — the amount paid by the customer, the fee is then deducted from it; pay-out — the amount **debited from your merchant balance = payout + fee**. Use it to reconcile your merchant balance, **not** the player's balance. |
+| `amount_posted` | string (decimal) | after booking | **Posting on your merchant balance at BangPay** (before / including the fee): pay-in — the amount paid by the customer, the fee is then deducted from it; pay-out — the amount **debited from your merchant balance = payout + fee**. Use it to reconcile your merchant balance, **not** the player's balance. |
 | `decline_note` | string \| null | always (may be `null`) | Human-readable reason when the payment is `unposted` / `returned`. For logs and support — **do not parse it**; it can change wording. |
 | `booked_at` | string (ISO 8601, UTC) | always | When the payment was created. |
 | `posted_at` | string (ISO 8601, UTC) \| null | always (may be `null`) | When the payment was booked; `null` before that. |
@@ -51,9 +51,9 @@ Two amounts, two different balances:
 | Balance | Field | Pay-in (deposit) | Pay-out (withdrawal) |
 |---|---|---|---|
 | **Customer (player) balance** in your system | `client_amount` | **+** `client_amount` — what the customer paid | **−** `client_amount` — what the customer received |
-| **Your merchant balance** at GrossPay | `amount_posted` and the fee | **+** `amount_posted` **−** fee | **−** `amount_posted` (payout + fee) |
+| **Your merchant balance** at BangPay | `amount_posted` and the fee | **+** `amount_posted` **−** fee | **−** `amount_posted` (payout + fee) |
 
-GrossPay's fee is charged according to your tariff:
+BangPay's fee is charged according to your tariff:
 
 - **Pay-in:** the fee is **deducted from** the customer's payment. Your merchant balance grows by the payment minus the fee.
 - **Pay-out:** the fee is **added on top** of the payout. Your merchant balance decreases by the payout plus the fee — so `available_balance` ([Balance](09-balance.md)) must cover the payouts **including fees**.
@@ -64,12 +64,12 @@ The fee itself is not part of the payment object; you see it per payment in the 
 
 Deposit of 20 000 BDT, payout of 15 000 BDT (fees are illustrative — yours depend on your tariff):
 
-| | `order_amount` | `client_amount` | `amount_posted` | Fee | Player balance | Merchant balance at GrossPay |
+| | `order_amount` | `client_amount` | `amount_posted` | Fee | Player balance | Merchant balance at BangPay |
 |---|---|---|---|---|---|---|
 | Deposit | 20000.00 | 20000.00 | 20000.00 | 1100.00 | **+20 000** | +20 000 − 1 100 = **+18 900** |
 | Payout | 15000.00 | 15000.00 | 15450.00 | 450.00 | **−15 000** | **−15 450** |
 
-> ⚠️ **Never debit the player by `amount_posted` on a payout.** For a 15 000 payout `amount_posted` is 15 450 — the extra 450 is GrossPay's fee charged to *your* merchant balance, not to the player.
+> ⚠️ **Never debit the player by `amount_posted` on a payout.** For a 15 000 payout `amount_posted` is 15 450 — the extra 450 is BangPay's fee charged to *your* merchant balance, not to the player.
 
 **Merchant cabinet columns** — *Ordered* = `order_amount`, *Posted* = `amount_posted`, *Fee* = fee, *Net* = Posted − Fee. For a deposit *Net* is what was added to your merchant balance; for a payout *Net* equals the amount received by the customer, and your merchant balance was debited by *Posted*.
 

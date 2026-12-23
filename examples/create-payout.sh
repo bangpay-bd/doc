@@ -8,8 +8,8 @@ AMOUNT="${2:-1500.00}"
 REF="${3:-withdraw_bd_$(date +%s)}"
 HOLDER="${4:-user_bd_001}"
 
-curl -sS -X POST "$GROSSPAY_BASE_URL/payments/init" \
-  -H "Authorization: Bearer $GROSSPAY_API_KEY" \
+curl -sS -X POST "$BANGPAY_BASE_URL/payments/init" \
+  -H "Authorization: Bearer $BANGPAY_API_KEY" \
   -H "Content-Type: application/json" \
   -d @- <<JSON | pp
 {
@@ -20,7 +20,7 @@ curl -sS -X POST "$GROSSPAY_BASE_URL/payments/init" \
   "route_network": "${ROUTE_NETWORK:-bkash}",
   "merchant_ref": "$REF",
   "holder_ref": "$HOLDER",
-  "callback_uri": "${GROSSPAY_CALLBACK_URI:-https://webhook.site/your-uuid}",
+  "callback_uri": "${BANGPAY_CALLBACK_URI:-https://webhook.site/your-uuid}",
   "credit_details": { "wallet_number": "$WALLET" }
 }
 JSON

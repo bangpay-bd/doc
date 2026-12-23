@@ -15,7 +15,7 @@
 
 ## Overview
 
-When a payment's state changes, GrossPay sends an HTTP `POST` to the `callback_uri` you passed in `POST /payments/init`.
+When a payment's state changes, BangPay sends an HTTP `POST` to the `callback_uri` you passed in `POST /payments/init`.
 
 > **Expect webhooks for final states** (`posted`, `part_posted`, `unposted`, `returned`). Webhooks for the intermediate states `received` and `queued` are **not guaranteed** — your handler must not wait for them or require them. To see an intermediate state, use [`GET /state`](04-payment-status.md).
 
@@ -37,7 +37,7 @@ Webhooks are **the primary source of truth** for payment results. `GET /state` i
 ### Example request
 
 ```http
-POST /webhooks/grosspay HTTP/1.1
+POST /webhooks/bangpay HTTP/1.1
 Host: your-site.com
 Content-Type: application/json
 signature-v1: k3J9...base64...==
@@ -84,7 +84,7 @@ Also:
 
 - Serve `callback_uri` over **HTTPS** with a valid certificate.
 - Don't put secrets in `callback_uri` query strings — URLs end up in logs.
-- Including your own order ID in the path (e.g. `/webhooks/grosspay/order_bd_0001`) is fine, but still look the payment up by the signed body, not by the URL.
+- Including your own order ID in the path (e.g. `/webhooks/bangpay/order_bd_0001`) is fine, but still look the payment up by the signed body, not by the URL.
 
 ---
 
@@ -172,7 +172,7 @@ function isValidSignature(string $rawBody, ?string $signatureHeader, string $pub
 }
 
 $raw = file_get_contents('php://input');
-$ok  = isValidSignature($raw, $_SERVER['HTTP_SIGNATURE_V1'] ?? null, file_get_contents(__DIR__.'/grosspay_public.pem'));
+$ok  = isValidSignature($raw, $_SERVER['HTTP_SIGNATURE_V1'] ?? null, file_get_contents(__DIR__.'/bangpay_public.pem'));
 ```
 
 ### Go
@@ -237,7 +237,7 @@ Complete runnable receivers: [`examples/webhooks`](../examples/webhooks) (Node.j
 
 ## How to respond
 
-| Your HTTP response | How GrossPay treats it |
+| Your HTTP response | How BangPay treats it |
 |---|---|
 | **`2xx`** (`200`, `201`, `204`) | Delivered and accepted. No more retries for this event. |
 | **`405`** | **You refuse the payment.** Not a technical error — a business decision. |
@@ -249,8 +249,8 @@ Complete runnable receivers: [`examples/webhooks`](../examples/webhooks) (Node.j
 |---|---|
 | Signature valid, state applied (or already applied earlier — duplicate) | `200` |
 | Signature valid, but it's an old/out-of-order event you are ignoring | `200` |
-| Signature **invalid** or missing, or IP not allowed | `401` / `403` (nothing is changed; if it really was GrossPay, the retry will come) |
-| Temporary problem on your side (DB down, lock timeout) | `500` / `503` → GrossPay will retry |
+| Signature **invalid** or missing, or IP not allowed | `401` / `403` (nothing is changed; if it really was BangPay, the retry will come) |
+| Temporary problem on your side (DB down, lock timeout) | `500` / `503` → BangPay will retry |
 | Payment not found yet (race: webhook came before you saved `payment_id`) | Look it up by `merchant_ref`; if still not found → `503` so it is retried |
 | You deliberately do **not** accept this payment | `405` |
 
@@ -267,7 +267,7 @@ Persist the event and answer `200` within a few seconds. Heavy work (emails, ana
 The webhook body contains **absolute** values (the full current state), not differences. Your handler must be **idempotent**: receiving the same webhook twice — or receiving webhooks out of order — must never credit or debit twice.
 
 ```text
-on POST /webhooks/grosspay:
+on POST /webhooks/bangpay:
   1. raw = request raw body
   2. if source IP not allowed            → 403
   3. if !verify(raw, header 'signature-v1') → 401
@@ -312,7 +312,7 @@ With this approach every transition — including `posted → returned` and any 
 
 1. **Public inspector.** Use a request bin (e.g. `https://webhook.site/...`) as `callback_uri` in Test to see real payloads and headers.
 2. **Local development.** Expose your local server with a tunnel (ngrok, Cloudflare Tunnel) and use the tunnel URL as `callback_uri`. Note that the IP allow-list must still let `136.148.218.118` through.
-3. **Unit tests without GrossPay.** Generate your own RSA key pair, sign sample bodies and feed them to your handler:
+3. **Unit tests without BangPay.** Generate your own RSA key pair, sign sample bodies and feed them to your handler:
 
    ```bash
    openssl genrsa -out test_private.pem 2048
@@ -320,7 +320,7 @@ With this approach every transition — including `posted → returned` and any 
    printf '%s' '{"payment_id":"test-1","merchant_ref":"order_bd_0001","posting_state":"posted","client_amount":"1000.00","amount_posted":"1000.00","order_amount":"1000.00","order_currency":"BDT"}' > body.json
    openssl dgst -sha256 -sign test_private.pem body.json | base64 -w0 > sig.txt
 
-   curl -X POST http://localhost:3000/webhooks/grosspay \
+   curl -X POST http://localhost:3000/webhooks/bangpay \
      -H "Content-Type: application/json" \
      -H "signature-v1: $(cat sig.txt)" \
      --data-binary @body.json

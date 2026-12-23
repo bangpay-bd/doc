@@ -15,21 +15,21 @@
 
 | Environment | API base URL | Merchant cabinet |
 |---|---|---|
-| **Test (stage)** | `https://api-test.grosspayme.com/v1` | `https://test-cabinet.grosspayme.com` |
-| **Production** | `https://api.grosspayme.com/v1` | `https://cabinet.grosspayme.com` |
+| **Test (stage)** | `https://api-test.bang-pay.link/v1` | `https://test-cabinet.bang-pay.link` |
+| **Production** | `https://api.bang-pay.link/v1` | `https://cabinet.bang-pay.link` |
 
 All paths in this documentation are relative to the base URL, e.g. `POST /payments/init` means
-`POST https://api.grosspayme.com/v1/payments/init`.
+`POST https://api.bang-pay.link/v1/payments/init`.
 
 Switching environments means switching **three** values together — never mix them:
 
 | Value | Test | Production |
 |---|---|---|
-| Base URL | `api-test.grosspayme.com` | `api.grosspayme.com` |
+| Base URL | `api-test.bang-pay.link` | `api.bang-pay.link` |
 | API key | test key | production key |
 | Webhook public key | test public key | production public key |
 
-> **Tip.** Keep all three in environment variables (`GROSSPAY_BASE_URL`, `GROSSPAY_API_KEY`, `GROSSPAY_WEBHOOK_PUBLIC_KEY`) so a deployment can never point at Production with Test credentials.
+> **Tip.** Keep all three in environment variables (`BANGPAY_BASE_URL`, `BANGPAY_API_KEY`, `BANGPAY_WEBHOOK_PUBLIC_KEY`) so a deployment can never point at Production with Test credentials.
 
 ---
 
@@ -37,8 +37,8 @@ Switching environments means switching **three** values together — never mix t
 
 | Credential | Used for | Where it lives |
 |---|---|---|
-| **API key** | Authenticating *your* requests to GrossPay | Server-side secret store only |
-| **Webhook public key** (RSA, PEM) | Verifying that callbacks really come from GrossPay | Server config; it is public, not secret |
+| **API key** | Authenticating *your* requests to BangPay | Server-side secret store only |
+| **Webhook public key** (RSA, PEM) | Verifying that callbacks really come from BangPay | Server config; it is public, not secret |
 
 Each merchant has its own webhook public key; it is issued together with the API key.
 
@@ -64,7 +64,7 @@ Content-Type: application/json
 Example:
 
 ```bash
-curl https://api-test.grosspayme.com/v1/partner/ledger_balance \
+curl https://api-test.bang-pay.link/v1/partner/ledger_balance \
   -H "Authorization: Bearer $API_KEY"
 ```
 
@@ -96,7 +96,7 @@ The currency is always `"BDT"`. The payment method and network are set by two fi
 
 - You choose the method and network; the customer does not choose anything on the payment page.
 - `route_kind: "wallet"` without `route_network` = **bKash** (backward compatible).
-- Which pairs are enabled for your account is configured by GrossPay.
+- Which pairs are enabled for your account is configured by BangPay.
 
 Full matrix, number formats and bank directory: [Payment methods & networks](11-payment-methods.md).
 
@@ -106,9 +106,9 @@ Full matrix, number formats and bank directory: [Payment methods & networks](11-
 |---|---|---|---|
 | `merchant_ref` | You | Your order / withdrawal ID. **Idempotency key.** Can be used instead of `payment_id` in `GET /state`. | 5–64 chars, unique per payment |
 | `holder_ref` | You | Stable ID of the customer in your system | Up to 128 chars, same value for every payment of the same customer |
-| `payment_id` | GrossPay | GrossPay payment ID (UUID) | Returned by `POST /payments/init` |
+| `payment_id` | BangPay | BangPay payment ID (UUID) | Returned by `POST /payments/init` |
 
-> Use one `holder_ref` per real customer (e.g. your internal user ID). GrossPay uses it for risk and limit checks — for example error `470` (*payer already has an active payment*) is evaluated per `holder_ref`.
+> Use one `holder_ref` per real customer (e.g. your internal user ID). BangPay uses it for risk and limit checks — for example error `470` (*payer already has an active payment*) is evaluated per `holder_ref`.
 
 ### Hosted page vs. host-to-host
 
@@ -138,7 +138,7 @@ sequenceDiagram
     autonumber
     participant C as Customer
     participant M as Your backend
-    participant G as GrossPay API
+    participant G as BangPay API
     participant B as bKash
 
     Note over C,B: Pay-in (debit)

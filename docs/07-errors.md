@@ -45,7 +45,7 @@ Any request that fails returns a non-`2xx` HTTP status and this body:
 | `validation` | `400`, `422` | Malformed JSON, missing or invalid fields; payment method / network not enabled for your account (`fault.at: ["route_network"]`). `fault.at` lists the fields. | **No** — fix the request |
 | `unauthorized` | `401`, `403` | Wrong, empty or revoked API key; `Authorization` header without `Bearer ` prefix | **No** — fix credentials |
 | `declined` | other `4xx` | Business refusal — see codes below | **No**, except `477` |
-| `server` | `5xx` | Error on GrossPay side | **Yes**, with back-off (see [retry policy](#retry-policy)) |
+| `server` | `5xx` | Error on BangPay side | **Yes**, with back-off (see [retry policy](#retry-policy)) |
 
 ---
 
@@ -138,7 +138,7 @@ HTTP/1.1 403 Forbidden
 ### Handling errors in code
 
 ```js
-async function grosspay(method, path, body) {
+async function bangpay(method, path, body) {
   const res = await fetch(`${BASE_URL}${path}`, {
     method,
     headers: { Authorization: `Bearer ${API_KEY}`, 'Content-Type': 'application/json' },
@@ -149,7 +149,7 @@ async function grosspay(method, path, body) {
   if (res.ok && data.ok !== false) return data;
 
   const fault = data.fault ?? { class: res.status >= 500 ? 'server' : 'unknown', code: String(res.status) };
-  const err = new Error(`GrossPay ${res.status} ${fault.class}/${fault.code}: ${fault.detail ?? ''}`);
+  const err = new Error(`BangPay ${res.status} ${fault.class}/${fault.code}: ${fault.detail ?? ''}`);
   err.fault = fault;
   err.retryable = fault.class === 'server' || fault.code === '477';
   throw err;

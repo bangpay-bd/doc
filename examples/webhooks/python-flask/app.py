@@ -1,12 +1,12 @@
 """
-GrossPay webhook receiver — Python + Flask
+BangPay webhook receiver — Python + Flask
 
     pip install -r requirements.txt
-    GROSSPAY_WEBHOOK_PUBLIC_KEY_FILE=/path/to/grosspay_webhook_public.pem flask --app app run --port 3000
+    BANGPAY_WEBHOOK_PUBLIC_KEY_FILE=/path/to/bangpay_webhook_public.pem flask --app app run --port 3000
 
 Env:
-    GROSSPAY_WEBHOOK_PUBLIC_KEY_FILE  path to the PEM public key (required)
-    GROSSPAY_ALLOWED_IPS              comma-separated, default 136.148.218.118 ("*" disables, tests only)
+    BANGPAY_WEBHOOK_PUBLIC_KEY_FILE  path to the PEM public key (required)
+    BANGPAY_ALLOWED_IPS              comma-separated, default 136.148.218.118 ("*" disables, tests only)
 
 The in-memory DB stands in for your database. In production run apply_event()
 inside a transaction with a row lock (SELECT ... FOR UPDATE).
@@ -24,13 +24,13 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 from flask import Flask, abort, jsonify, request
 
-log = logging.getLogger("grosspay")
+log = logging.getLogger("bangpay")
 logging.basicConfig(level=logging.INFO)
 
-with open(os.environ["GROSSPAY_WEBHOOK_PUBLIC_KEY_FILE"], "rb") as fh:
+with open(os.environ["BANGPAY_WEBHOOK_PUBLIC_KEY_FILE"], "rb") as fh:
     PUBLIC_KEY = serialization.load_pem_public_key(fh.read())
 
-ALLOWED_IPS = {ip.strip() for ip in os.environ.get("GROSSPAY_ALLOWED_IPS", "136.148.218.118").split(",")}
+ALLOWED_IPS = {ip.strip() for ip in os.environ.get("BANGPAY_ALLOWED_IPS", "136.148.218.118").split(",")}
 FINAL = {"posted", "part_posted", "unposted", "returned"}
 NON_FINAL = {"received", "queued"}
 
@@ -53,7 +53,7 @@ def target_amount(event: dict) -> Decimal:
     """What should be booked on the PLAYER's balance in the current state.
 
     Always client_amount (paid / received by the customer) — never amount_posted,
-    which on payouts includes GrossPay's fee charged to the merchant balance.
+    which on payouts includes BangPay's fee charged to the merchant balance.
     """
     if event.get("posting_state") in ("posted", "part_posted"):
         if event.get("client_amount") is None:
@@ -88,8 +88,8 @@ def apply_event(event: dict) -> str:
 app = Flask(__name__)
 
 
-@app.post("/webhooks/grosspay")
-def grosspay_webhook():
+@app.post("/webhooks/bangpay")
+def bangpay_webhook():
     if "*" not in ALLOWED_IPS and request.remote_addr not in ALLOWED_IPS:
         log.warning("rejected webhook from %s", request.remote_addr)
         abort(403)
@@ -108,14 +108,14 @@ def grosspay_webhook():
         result = apply_event(event)
     except Exception:  # noqa: BLE001
         log.exception("processing failed")
-        return "", 503  # GrossPay will retry
+        return "", 503  # BangPay will retry
 
     log.info("[%s] %s: %s", event.get("payment_id"), event.get("merchant_ref"), result)
     return "", 200
 
 
-@app.route("/webhooks/grosspay", methods=["GET", "PUT", "PATCH", "DELETE"])
-def grosspay_webhook_other_methods():
+@app.route("/webhooks/bangpay", methods=["GET", "PUT", "PATCH", "DELETE"])
+def bangpay_webhook_other_methods():
     # Flask would answer 405 by default — and 405 means "merchant refuses the payment".
     return "", 404
 

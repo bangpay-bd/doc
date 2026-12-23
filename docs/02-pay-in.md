@@ -15,13 +15,13 @@
 
 ## How it works
 
-A deposit is created with `intent: "debit"` and is completed **only on the GrossPay hosted payment page**:
+A deposit is created with `intent: "debit"` and is completed **only on the BangPay hosted payment page**:
 
 1. Your backend calls `POST /payments/init` with the method (`route_kind`) and network (`route_network`) you want the customer to pay with.
-2. GrossPay returns `payment_id` and `hosted_url`, `posting_state: "received"`.
+2. BangPay returns `payment_id` and `hosted_url`, `posting_state: "received"`.
 3. You redirect the customer to `hosted_url`.
 4. The page shows payment instructions for exactly that method — the customer doesn't choose anything. For a wallet transfer the customer pays in the wallet app and enters the **TrxID** (transaction ID from the confirmation SMS / app, e.g. `9A1B2C3D4E`).
-5. GrossPay confirms the payment, sends you webhooks, and returns the customer to your `return_uri`.
+5. BangPay confirms the payment, sends you webhooks, and returns the customer to your `return_uri`.
 6. You credit the customer **only** after a verified webhook (or status) with `posting_state` `posted` / `part_posted`, using **`client_amount`** — the amount the customer actually paid.
 
 Host-to-host (`silent_mode`) is **not available** for Bangladesh.
@@ -91,7 +91,7 @@ Optional. Send it when you know which wallet the customer will pay from (e.g. it
   "route_network": "bkash",
   "merchant_ref": "order_bd_0001",
   "holder_ref": "user_bd_001",
-  "callback_uri": "https://your-site.com/webhooks/grosspay",
+  "callback_uri": "https://your-site.com/webhooks/bangpay",
   "return_uri": "https://your-site.com/deposit/finished"
 }
 ```
@@ -141,7 +141,7 @@ Replace every `your-site.com` URL with your own endpoints. Requests without `rou
 Once the payment is booked:
 
 - **`client_amount`** — how much the customer actually paid. **This is the number you credit to the player.**
-- **`amount_posted`** — the posting on your merchant balance at GrossPay. For a deposit it equals the customer's payment; GrossPay's fee is then deducted from it on your merchant balance (see [Amounts and fees](06-payment-object.md#amounts-and-fees)).
+- **`amount_posted`** — the posting on your merchant balance at BangPay. For a deposit it equals the customer's payment; BangPay's fee is then deducted from it on your merchant balance (see [Amounts and fees](06-payment-object.md#amounts-and-fees)).
 
 The full field reference is in [Payment object & lifecycle](06-payment-object.md).
 
@@ -154,7 +154,7 @@ The language examples below create a bKash deposit; requests for other methods d
 ### cURL
 
 ```bash
-curl -X POST https://api-test.grosspayme.com/v1/payments/init \
+curl -X POST https://api-test.bang-pay.link/v1/payments/init \
   -H "Authorization: Bearer $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -166,7 +166,7 @@ curl -X POST https://api-test.grosspayme.com/v1/payments/init \
     "merchant_ref": "order_bd_0001",
     "holder_ref": "user_bd_001",
     "holder_name": "Rahim Uddin",
-    "callback_uri": "https://your-site.com/webhooks/grosspay",
+    "callback_uri": "https://your-site.com/webhooks/bangpay",
     "return_uri": "https://your-site.com/deposit/finished"
   }'
 ```
@@ -174,10 +174,10 @@ curl -X POST https://api-test.grosspayme.com/v1/payments/init \
 ### Node.js (fetch, Node 18+)
 
 ```js
-const res = await fetch(`${process.env.GROSSPAY_BASE_URL}/payments/init`, {
+const res = await fetch(`${process.env.BANGPAY_BASE_URL}/payments/init`, {
   method: 'POST',
   headers: {
-    Authorization: `Bearer ${process.env.GROSSPAY_API_KEY}`,
+    Authorization: `Bearer ${process.env.BANGPAY_API_KEY}`,
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({
@@ -189,14 +189,14 @@ const res = await fetch(`${process.env.GROSSPAY_BASE_URL}/payments/init`, {
     merchant_ref: order.id,             // 5–64 chars, unique
     holder_ref: user.id,
     holder_name: user.fullName,
-    callback_uri: 'https://your-site.com/webhooks/grosspay',
+    callback_uri: 'https://your-site.com/webhooks/bangpay',
     return_uri: `https://your-site.com/deposit/finished?order=${order.id}`,
   }),
 });
 
 const data = await res.json();
 if (!res.ok || data.ok === false) {
-  throw new Error(`GrossPay ${res.status}: ${data.fault?.code} ${data.fault?.detail}`);
+  throw new Error(`BangPay ${res.status}: ${data.fault?.code} ${data.fault?.detail}`);
 }
 await db.orders.update(order.id, { payment_id: data.payment_id, state: data.posting_state });
 return redirect(data.hosted_url);
@@ -208,8 +208,8 @@ return redirect(data.hosted_url);
 import os, requests
 
 resp = requests.post(
-    f"{os.environ['GROSSPAY_BASE_URL']}/payments/init",
-    headers={"Authorization": f"Bearer {os.environ['GROSSPAY_API_KEY']}"},
+    f"{os.environ['BANGPAY_BASE_URL']}/payments/init",
+    headers={"Authorization": f"Bearer {os.environ['BANGPAY_API_KEY']}"},
     json={
         "order_amount": "1000.00",
         "order_currency": "BDT",
@@ -219,14 +219,14 @@ resp = requests.post(
         "merchant_ref": "order_bd_0001",
         "holder_ref": "user_bd_001",
         "holder_name": "Rahim Uddin",
-        "callback_uri": "https://your-site.com/webhooks/grosspay",
+        "callback_uri": "https://your-site.com/webhooks/bangpay",
         "return_uri": "https://your-site.com/deposit/finished",
     },
     timeout=30,
 )
 data = resp.json()
 if not resp.ok or data.get("ok") is False:
-    raise RuntimeError(f"GrossPay {resp.status_code}: {data.get('fault')}")
+    raise RuntimeError(f"BangPay {resp.status_code}: {data.get('fault')}")
 payment_id, hosted_url = data["payment_id"], data["hosted_url"]
 ```
 
@@ -242,17 +242,17 @@ $payload = [
     'route_network'  => 'bkash',
     'merchant_ref'   => 'order_bd_0001',
     'holder_ref'     => 'user_bd_001',
-    'callback_uri'   => 'https://your-site.com/webhooks/grosspay',
+    'callback_uri'   => 'https://your-site.com/webhooks/bangpay',
     'return_uri'     => 'https://your-site.com/deposit/finished',
 ];
 
-$ch = curl_init(getenv('GROSSPAY_BASE_URL') . '/payments/init');
+$ch = curl_init(getenv('BANGPAY_BASE_URL') . '/payments/init');
 curl_setopt_array($ch, [
     CURLOPT_POST           => true,
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_TIMEOUT        => 30,
     CURLOPT_HTTPHEADER     => [
-        'Authorization: Bearer ' . getenv('GROSSPAY_API_KEY'),
+        'Authorization: Bearer ' . getenv('BANGPAY_API_KEY'),
         'Content-Type: application/json',
     ],
     CURLOPT_POSTFIELDS     => json_encode($payload),
@@ -263,7 +263,7 @@ curl_close($ch);
 
 $data = json_decode($body, true);
 if ($status >= 300 || ($data['ok'] ?? true) === false) {
-    throw new RuntimeException("GrossPay $status: " . json_encode($data['fault'] ?? $data));
+    throw new RuntimeException("BangPay $status: " . json_encode($data['fault'] ?? $data));
 }
 header('Location: ' . $data['hosted_url'], true, 302);
 ```
@@ -275,7 +275,7 @@ header('Location: ' . $data['hosted_url'], true, 302);
 #### Nagad deposit with `holder_account`
 
 ```bash
-curl -X POST https://api-test.grosspayme.com/v1/payments/init \
+curl -X POST https://api-test.bang-pay.link/v1/payments/init \
   -H "Authorization: Bearer $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -287,7 +287,7 @@ curl -X POST https://api-test.grosspayme.com/v1/payments/init \
     "holder_account": "01812345678",
     "merchant_ref": "order_bd_0002",
     "holder_ref": "user_bd_001",
-    "callback_uri": "https://your-site.com/webhooks/grosspay",
+    "callback_uri": "https://your-site.com/webhooks/bangpay",
     "return_uri": "https://your-site.com/deposit/finished"
   }'
 ```
@@ -297,7 +297,7 @@ curl -X POST https://api-test.grosspayme.com/v1/payments/init \
 The page shows a BanglaQR code; the customer scans it with the bKash or Nagad app.
 
 ```bash
-curl -X POST https://api-test.grosspayme.com/v1/payments/init \
+curl -X POST https://api-test.bang-pay.link/v1/payments/init \
   -H "Authorization: Bearer $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -308,7 +308,7 @@ curl -X POST https://api-test.grosspayme.com/v1/payments/init \
     "route_network": "bkash",
     "merchant_ref": "order_bd_0003",
     "holder_ref": "user_bd_001",
-    "callback_uri": "https://your-site.com/webhooks/grosspay",
+    "callback_uri": "https://your-site.com/webhooks/bangpay",
     "return_uri": "https://your-site.com/deposit/finished"
   }'
 ```
@@ -318,7 +318,7 @@ curl -X POST https://api-test.grosspayme.com/v1/payments/init \
 `route_network` is not sent for cards.
 
 ```bash
-curl -X POST https://api-test.grosspayme.com/v1/payments/init \
+curl -X POST https://api-test.bang-pay.link/v1/payments/init \
   -H "Authorization: Bearer $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -328,7 +328,7 @@ curl -X POST https://api-test.grosspayme.com/v1/payments/init \
     "route_kind": "card",
     "merchant_ref": "order_bd_0004",
     "holder_ref": "user_bd_001",
-    "callback_uri": "https://your-site.com/webhooks/grosspay",
+    "callback_uri": "https://your-site.com/webhooks/bangpay",
     "return_uri": "https://your-site.com/deposit/finished"
   }'
 ```
@@ -354,7 +354,7 @@ curl -X POST https://api-test.grosspayme.com/v1/payments/init \
 | `unposted` | Declined, cancelled or expired | Mark the order failed; nothing to credit. Reason in `decline_note`. |
 | `returned` | Previously booked money was rolled back (reversal, refund, chargeback) | **Debit back** what you credited for this payment |
 
-> **Always credit `client_amount`, never `order_amount`.** The payer may pay a different amount than requested; `client_amount` is what was actually paid. GrossPay's fee is charged to your merchant balance, not to the player — don't subtract it from the player's credit.
+> **Always credit `client_amount`, never `order_amount`.** The payer may pay a different amount than requested; `client_amount` is what was actually paid. BangPay's fee is charged to your merchant balance, not to the player — don't subtract it from the player's credit.
 
 See [Payment object & lifecycle](06-payment-object.md#how-to-book-balances) for the full accounting rules.
 

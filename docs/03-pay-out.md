@@ -16,12 +16,12 @@
 
 ## How it works
 
-A payout sends money from your GrossPay balance to a customer's **mobile wallet** (bKash, Nagad, Rocket, Upay) or **bank account**. It is fully server-to-server: there is no payment page and no customer interaction.
+A payout sends money from your BangPay balance to a customer's **mobile wallet** (bKash, Nagad, Rocket, Upay) or **bank account**. It is fully server-to-server: there is no payment page and no customer interaction.
 
 1. In **your** system, take the requested amount off the player's available balance (reserve it), so the player can't spend it twice.
 2. Call `POST /payments/init` with `intent: "credit"`, the destination (`route_kind` + `route_network`) and the recipient's details.
-3. GrossPay returns `payment_id`, `posting_state: "received"`.
-4. GrossPay sends the transfer and notifies you via [webhooks](05-webhooks.md).
+3. BangPay returns `payment_id`, `posting_state: "received"`.
+4. BangPay sends the transfer and notifies you via [webhooks](05-webhooks.md).
 5. On `posted` — the withdrawal is done: the player is debited `client_amount`. On `unposted` — give the reserved amount back to the player.
 6. If a payout that was `posted` later becomes `returned` — give the amount back to the player.
 
@@ -30,7 +30,7 @@ A payout sends money from your GrossPay balance to a customer's **mobile wallet*
 | Balance | Changes by |
 |---|---|
 | Player's balance in your system | `client_amount` — what the customer received |
-| Your merchant balance at GrossPay | `amount_posted` — **payout + GrossPay fee** |
+| Your merchant balance at BangPay | `amount_posted` — **payout + BangPay fee** |
 
 Example: payout 15 000, fee 450 → `client_amount` = 15000.00 (debit the player), `amount_posted` = 15450.00 (debited from your merchant balance). Make sure [`available_balance`](09-balance.md) covers payouts **including fees**. Details: [Amounts and fees](06-payment-object.md#amounts-and-fees).
 
@@ -97,7 +97,7 @@ Content-Type: application/json
 
 ## Wallet number rules
 
-GrossPay accepts the number in any of these forms and normalises it:
+BangPay accepts the number in any of these forms and normalises it:
 
 | You send | Normalised to |
 |---|---|
@@ -220,7 +220,7 @@ After the payout is booked the object also contains `client_amount` (received by
 ### cURL — bKash payout
 
 ```bash
-curl -X POST https://api-test.grosspayme.com/v1/payments/init \
+curl -X POST https://api-test.bang-pay.link/v1/payments/init \
   -H "Authorization: Bearer $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -231,7 +231,7 @@ curl -X POST https://api-test.grosspayme.com/v1/payments/init \
     "route_network": "bkash",
     "merchant_ref": "withdraw_bd_0001",
     "holder_ref": "user_bd_001",
-    "callback_uri": "https://your-site.com/webhooks/grosspay",
+    "callback_uri": "https://your-site.com/webhooks/bangpay",
     "credit_details": {
       "wallet_number": "01712345678",
       "payee_title": "Rahim Uddin"
@@ -244,7 +244,7 @@ curl -X POST https://api-test.grosspayme.com/v1/payments/init \
 Same request, different `route_network`:
 
 ```bash
-curl -X POST https://api-test.grosspayme.com/v1/payments/init \
+curl -X POST https://api-test.bang-pay.link/v1/payments/init \
   -H "Authorization: Bearer $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -255,7 +255,7 @@ curl -X POST https://api-test.grosspayme.com/v1/payments/init \
     "route_network": "nagad",
     "merchant_ref": "withdraw_bd_0002",
     "holder_ref": "user_bd_001",
-    "callback_uri": "https://your-site.com/webhooks/grosspay",
+    "callback_uri": "https://your-site.com/webhooks/bangpay",
     "credit_details": {
       "wallet_number": "01812345678",
       "payee_title": "Rahim Uddin"
@@ -275,10 +275,10 @@ await db.tx(async (t) => {
   await t.withdrawals.insert({ id: withdrawal.id, status: 'pending' });
 });
 
-const res = await fetch(`${process.env.GROSSPAY_BASE_URL}/payments/init`, {
+const res = await fetch(`${process.env.BANGPAY_BASE_URL}/payments/init`, {
   method: 'POST',
   headers: {
-    Authorization: `Bearer ${process.env.GROSSPAY_API_KEY}`,
+    Authorization: `Bearer ${process.env.BANGPAY_API_KEY}`,
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({
@@ -289,7 +289,7 @@ const res = await fetch(`${process.env.GROSSPAY_BASE_URL}/payments/init`, {
     route_network: network,
     merchant_ref: withdrawal.id,
     holder_ref: user.id,
-    callback_uri: 'https://your-site.com/webhooks/grosspay',
+    callback_uri: 'https://your-site.com/webhooks/bangpay',
     credit_details: { wallet_number: wallet, payee_title: user.fullName },
   }),
 });
@@ -309,7 +309,7 @@ resp = requests.post(
         "route_network": "bkash",
         "merchant_ref": "withdraw_bd_0001",
         "holder_ref": "user_bd_001",
-        "callback_uri": "https://your-site.com/webhooks/grosspay",
+        "callback_uri": "https://your-site.com/webhooks/bangpay",
         "credit_details": {"wallet_number": "01712345678", "payee_title": "Rahim Uddin"},
     },
     timeout=30,
@@ -322,10 +322,10 @@ A complete client is in [`examples/python-client`](../examples/python-client).
 
 ## Pay-out to a bank account
 
-`route_kind: "bank"`, the bank code in `route_network`, account details in `credit_details`. GrossPay chooses the clearing rail (NPSB or BEFTN) — you don't send it.
+`route_kind: "bank"`, the bank code in `route_network`, account details in `credit_details`. BangPay chooses the clearing rail (NPSB or BEFTN) — you don't send it.
 
 ```bash
-curl -X POST https://api-test.grosspayme.com/v1/payments/init \
+curl -X POST https://api-test.bang-pay.link/v1/payments/init \
   -H "Authorization: Bearer $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -336,7 +336,7 @@ curl -X POST https://api-test.grosspayme.com/v1/payments/init \
     "route_network": "<bank_code>",
     "merchant_ref": "withdraw_bd_0003",
     "holder_ref": "user_bd_001",
-    "callback_uri": "https://your-site.com/webhooks/grosspay",
+    "callback_uri": "https://your-site.com/webhooks/bangpay",
     "credit_details": {
       "account_number": "1234567890123",
       "payee_title": "Rahim Uddin",
@@ -375,7 +375,7 @@ Replace `<bank_code>` with a code from the [bank directory](11-payment-methods.m
 | `unposted` | Not sent (declined, cancelled, expired, wallet/account does not exist) | Return the full reserved amount; reason in `decline_note` |
 | `returned` | Was sent, then rolled back (reversal, bank return) | Return the previously debited `client_amount` to the player |
 
-> **⚠️ Never debit the player by `amount_posted`.** On a payout `amount_posted` includes GrossPay's fee (15 000 payout → `amount_posted` 15 450). The fee is charged to your merchant balance, not to the player.
+> **⚠️ Never debit the player by `amount_posted`.** On a payout `amount_posted` includes BangPay's fee (15 000 payout → `amount_posted` 15 450). The fee is charged to your merchant balance, not to the player.
 
 > **⚠️ A successful payout can still come back.** A payout may first reach `posted` and later be reported as `returned`. Your webhook handler must support this transition and give the money back to the customer. See [Payment object → lifecycle](06-payment-object.md#lifecycle).
 

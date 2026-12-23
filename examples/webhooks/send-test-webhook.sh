@@ -3,10 +3,10 @@
 #
 # Usage: ./send-test-webhook.sh <url> <posting_state> [client_amount] [amount_posted] [payment_id] [merchant_ref]
 # Example (payout 15000, fee 450):
-#   ./send-test-webhook.sh http://127.0.0.1:3000/webhooks/grosspay posted 15000.00 15450.00
+#   ./send-test-webhook.sh http://127.0.0.1:3000/webhooks/bangpay posted 15000.00 15450.00
 #
 # First run creates test_private.pem / test_public.pem in this folder.
-# Start the receiver with GROSSPAY_WEBHOOK_PUBLIC_KEY_FILE=test_public.pem and GROSSPAY_ALLOWED_IPS='*'.
+# Start the receiver with BANGPAY_WEBHOOK_PUBLIC_KEY_FILE=test_public.pem and BANGPAY_ALLOWED_IPS='*'.
 set -euo pipefail
 cd "$(dirname "$0")"
 URL="${1:?url}"; STATE="${2:?posting_state}"; CLIENT="${3:-}"; POSTED="${4:-$CLIENT}"

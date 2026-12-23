@@ -34,7 +34,7 @@ All pay-ins go through the hosted payment page (`hosted_url`). Host-to-host (`si
 Rules:
 
 - Values are **lowercase**.
-- New networks and banks may be added to these lists without a new API version — don't hard-code a closed list in validation that rejects unknown values coming *back* from GrossPay.
+- New networks and banks may be added to these lists without a new API version — don't hard-code a closed list in validation that rejects unknown values coming *back* from BangPay.
 - `rocket` and `upay` are enabled per merchant — check with your manager before using them.
 
 ### Quick reference — request examples
@@ -61,7 +61,7 @@ Rules:
 
 ## Which combinations are enabled for you
 
-The `route_kind` + `route_network` pairs available to your account are configured by GrossPay, separately for pay-ins and pay-outs. Ask your manager which pairs are enabled.
+The `route_kind` + `route_network` pairs available to your account are configured by BangPay, separately for pay-ins and pay-outs. Ask your manager which pairs are enabled.
 
 A request with a pair that is not enabled for your account is rejected with a **validation error**:
 
@@ -83,7 +83,7 @@ A request with a pair that is not enabled for your account is rejected with a **
 
 ## Wallet number formats
 
-Applies to `credit_details.wallet_number` (pay-outs) and `holder_account` (pay-ins). GrossPay strips everything except digits and the `880` / `+880` country prefix, then checks the result by network:
+Applies to `credit_details.wallet_number` (pay-outs) and `holder_account` (pay-ins). BangPay strips everything except digits and the `880` / `+880` country prefix, then checks the result by network:
 
 | `route_network` | Format after normalisation | Regular expression | Example |
 |---|---|---|---|
@@ -114,7 +114,7 @@ function normalizeWallet(input, network = 'bkash') {
 }
 ```
 
-Python and PHP versions: [`examples/python-client`](../examples/python-client/grosspay_bd.py), [Pay-out → number rules](03-pay-out.md#wallet-number-rules).
+Python and PHP versions: [`examples/python-client`](../examples/python-client/bangpay_bd.py), [Pay-out → number rules](03-pay-out.md#wallet-number-rules).
 
 ---
 
@@ -145,7 +145,7 @@ Details and examples: [Pay-out → bank account](03-pay-out.md#pay-out-to-a-bank
 
 ## Bank payout timing
 
-GrossPay chooses the clearing rail itself — you don't send it:
+BangPay chooses the clearing rail itself — you don't send it:
 
 | Rail | Speed |
 |---|---|

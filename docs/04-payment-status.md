@@ -10,7 +10,7 @@
 
 | Value | Example |
 |---|---|
-| GrossPay `payment_id` | `01a15cf5-f7c2-78b1-9276-87ea2c018577` |
+| BangPay `payment_id` | `01a15cf5-f7c2-78b1-9276-87ea2c018577` |
 | Your `merchant_ref` | `order_bd_0001` |
 
 Looking up by `merchant_ref` is what makes safe retries possible: if `POST /payments/init` timed out and you never received `payment_id`, you can still find out whether the payment was created.
@@ -21,11 +21,11 @@ Looking up by `merchant_ref` is what makes safe retries possible: if `POST /paym
 
 ```bash
 # by payment_id
-curl https://api-test.grosspayme.com/v1/payments/01a15cf5-f7c2-78b1-9276-87ea2c018577/state \
+curl https://api-test.bang-pay.link/v1/payments/01a15cf5-f7c2-78b1-9276-87ea2c018577/state \
   -H "Authorization: Bearer $API_KEY"
 
 # by merchant_ref
-curl https://api-test.grosspayme.com/v1/payments/order_bd_0001/state \
+curl https://api-test.bang-pay.link/v1/payments/order_bd_0001/state \
   -H "Authorization: Bearer $API_KEY"
 ```
 

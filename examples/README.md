@@ -1,7 +1,7 @@
 # curl scripts
 
 ```bash
-cp .env.example .env        # fill in GROSSPAY_API_KEY (test key) and GROSSPAY_CALLBACK_URI
+cp .env.example .env        # fill in BANGPAY_API_KEY (test key) and BANGPAY_CALLBACK_URI
 ./create-deposit.sh 1000.00                    # bKash → open hosted_url to pay
 ROUTE_NETWORK=nagad HOLDER_ACCOUNT=01812345678 ./create-deposit.sh 1000.00   # Nagad + holder_account
 ROUTE_KIND=banglaqr ROUTE_NETWORK=bkash ./create-deposit.sh 1000.00          # BanglaQR

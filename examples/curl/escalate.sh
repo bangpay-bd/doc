@@ -8,6 +8,6 @@ shift 2 || true
 [[ $# -ge 1 && $# -le 3 ]] || { echo "attach 1 to 3 files" >&2; exit 1; }
 ARGS=(); i=1
 for f in "$@"; do ARGS+=(-F "file$i=@$f"); i=$((i+1)); done
-curl -sS -X POST "$GROSSPAY_BASE_URL/payments/$PID/escalate" \
-  -H "Authorization: Bearer $GROSSPAY_API_KEY" \
+curl -sS -X POST "$BANGPAY_BASE_URL/payments/$PID/escalate" \
+  -H "Authorization: Bearer $BANGPAY_API_KEY" \
   "${ARGS[@]}" -F "comment=$COMMENT" | pp
