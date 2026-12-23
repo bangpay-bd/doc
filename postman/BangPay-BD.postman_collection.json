@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "BangPay API — Bangladesh (BDT)",
-    "description": "Requests for the BangPay Bangladesh integration: deposits (bKash, Nagad, BanglaQR, card) and payouts (wallets, bank accounts).\n\n**Setup**\n1. Import this collection and the *BangPay BD — Test* environment.\n2. Select the environment and set `apiKey` (your **test** API key).\n3. Set `callbackUri` to your webhook endpoint or a request-bin URL (e.g. webhook.site) to see webhooks.\n4. Run *1. Pay-in → Create deposit*, open `hosted_url`, pay. IDs are saved automatically for the status requests.\n\nEvery request has tests (see *Test Results*). Folder *5. Negative tests* checks error handling.\n\nWebhooks are sent from IP `136.148.218.118` and signed (`signature-v1`, RSA-SHA256). Postman cannot receive them — use your endpoint or a request bin.\n\nFull documentation: https://github.com/grosspay-bd/doc",
+    "description": "Requests for the BangPay Bangladesh integration: deposits (bKash, Nagad, BanglaQR, card) and payouts (wallets, bank accounts).\n\n**Setup**\n1. Import this collection and the *BangPay BD — Test* environment.\n2. Select the environment and set `apiKey` (your **test** API key).\n3. Set `callbackUri` to your webhook endpoint or a request-bin URL (e.g. webhook.site) to see webhooks.\n4. Run *1. Pay-in → Create deposit*, open `hosted_url`, pay. IDs are saved automatically for the status requests.\n\nEvery request has tests (see *Test Results*). Folder *5. Negative tests* checks error handling.\n\nWebhooks are sent from IP `136.148.218.118` and signed (`signature-v1`, RSA-SHA256). Postman cannot receive them — use your endpoint or a request bin.\n\nFull documentation: https://github.com/bangpay-bd/doc",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -68,7 +68,7 @@
   "item": [
     {
       "name": "1. Pay-in (debit)",
-      "description": "Deposits via hosted payment page: wallet (bKash/Nagad), BanglaQR, card. Docs: https://github.com/grosspay-bd/doc/blob/main/docs/02-pay-in.md",
+      "description": "Deposits via hosted payment page: wallet (bKash/Nagad), BanglaQR, card. Docs: https://github.com/bangpay-bd/doc/blob/main/docs/02-pay-in.md",
       "item": [
         {
           "name": "Create deposit",
@@ -417,7 +417,7 @@
     },
     {
       "name": "2. Pay-out (credit)",
-      "description": "Payouts to wallets (bKash/Nagad/Rocket/Upay) and bank accounts. Docs: https://github.com/grosspay-bd/doc/blob/main/docs/03-pay-out.md",
+      "description": "Payouts to wallets (bKash/Nagad/Rocket/Upay) and bank accounts. Docs: https://github.com/bangpay-bd/doc/blob/main/docs/03-pay-out.md",
       "item": [
         {
           "name": "Create payout",
@@ -761,7 +761,7 @@
     },
     {
       "name": "3. Balance",
-      "description": "Docs: https://github.com/grosspay-bd/doc/blob/main/docs/09-balance.md",
+      "description": "Docs: https://github.com/bangpay-bd/doc/blob/main/docs/09-balance.md",
       "item": [
         {
           "name": "Get balance",
@@ -800,7 +800,7 @@
     },
     {
       "name": "4. Disputes",
-      "description": "Docs: https://github.com/grosspay-bd/doc/blob/main/docs/08-disputes.md",
+      "description": "Docs: https://github.com/bangpay-bd/doc/blob/main/docs/08-disputes.md",
       "item": [
         {
           "name": "Escalate deposit",
@@ -868,7 +868,7 @@
     },
     {
       "name": "5. Negative tests",
-      "description": "Expected errors — use them to check your error handling. Docs: https://github.com/grosspay-bd/doc/blob/main/docs/07-errors.md",
+      "description": "Expected errors — use them to check your error handling. Docs: https://github.com/bangpay-bd/doc/blob/main/docs/07-errors.md",
       "item": [
         {
           "name": "Invalid bKash number → 474",
