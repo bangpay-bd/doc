@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-25
+
+New pay-in method **P2C**. **Backward compatible** — existing integrations work without changes.
+
+- `route_kind: "p2c"` — payment to a merchant account, pay-in only (`intent: debit`). `route_network`: `bkash` or `nagad`.
+- Pairs are enabled per merchant; a pair that is not enabled → validation error with `fault.at: ["route_network"]`.
+- New go-live scenario T18; OpenAPI, Postman, curl and Python client updated.
+
 ## 2026-11-04
 
 New payment methods and networks. **Backward compatible** — existing bKash integrations work without changes.
