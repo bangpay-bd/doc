@@ -82,6 +82,7 @@ Run each scenario in Test and record the `payment_id`. Scenarios that depend on 
 | T15 | Nagad payout | Hold → `posted` → final debit; `payee_details.wallet_number` normalised |
 | T16 | Bank payout (`route_kind: bank`, bank code in `route_network`) | Hold kept while `queued` (may last to next business day) → `posted`; `rail_ref` stored |
 | T17 | Bank payout `posted`, then `returned` | Customer gets the amount back |
+| T18 | P2C deposit (`route_kind: p2c`, `route_network: bkash`; repeat with `nagad`) | Hosted page opens; webhook `posted`, credit = `client_amount`; `route_kind` in the object = `p2c` |
 
 ### Webhook scenarios
 
