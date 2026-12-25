@@ -4,7 +4,7 @@
 
 - amounts formatted with `Decimal` → `"1000.00"`
 - wallet number normalisation per network (`normalize_wallet`, bKash / Nagad / Rocket / Upay)
-- deposits for every method (`wallet`, `banglaqr`, `card`) with optional `holder_account`
+- deposits for every method (`wallet`, `p2c`, `banglaqr`, `card`) with optional `holder_account`
 - payouts to wallets (`create_payout`) and bank accounts (`create_bank_payout`)
 - `BangPayError.method_not_enabled` for methods / networks not enabled for your account
 - error envelope → `BangPayError` with `fault_class`, `code`, `retryable`
