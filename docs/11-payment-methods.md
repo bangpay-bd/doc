@@ -6,7 +6,7 @@ Every payment is routed by two fields you send in `POST /payments/init`:
 
 | Field | Meaning | Example |
 |---|---|---|
-| `route_kind` | **Payment method** | `wallet`, `banglaqr`, `card`, `bank` |
+| `route_kind` | **Payment method** | `wallet`, `p2c`, `banglaqr`, `card`, `bank` |
 | `route_network` | **Network** — the wallet or the bank | `bkash`, `nagad`, a bank code |
 
 You choose the method and network on your side and send them in the request. **The customer does not choose anything on the payment page.**
@@ -25,6 +25,7 @@ You choose the method and network on your side and send them in the request. **T
 | `route_kind` | Pay-in (`intent: debit`) | Pay-out (`intent: credit`) | `route_network` |
 |---|---|---|---|
 | `wallet` | Transfer from a mobile wallet, hosted page | To a wallet number | `bkash`, `nagad`, `rocket`, `upay` |
+| `p2c` | Payment to a merchant account, hosted page | — | `bkash`, `nagad` |
 | `banglaqr` | Customer scans a BanglaQR code in the wallet app, hosted page | — | `bkash`, `nagad` |
 | `card` | Card payment, hosted page | — | **not sent** |
 | `bank` | — | To a bank account | **required**, bank code from the [bank directory](#bank-directory) |
@@ -43,6 +44,8 @@ Rules:
 |---|---|---|---|---|
 | Deposit via bKash | `debit` | `wallet` | `bkash` (or omit) | [Pay-in](02-pay-in.md#examples) |
 | Deposit via Nagad | `debit` | `wallet` | `nagad` | [Pay-in → Nagad](02-pay-in.md#nagad-deposit-with-holder_account) |
+| Deposit via bKash P2C | `debit` | `p2c` | `bkash` | [Pay-in → P2C](02-pay-in.md#p2c-deposit) |
+| Deposit via Nagad P2C | `debit` | `p2c` | `nagad` | [Pay-in → P2C](02-pay-in.md#p2c-deposit) |
 | Deposit via BanglaQR | `debit` | `banglaqr` | `bkash` / `nagad` | [Pay-in → BanglaQR](02-pay-in.md#banglaqr-deposit) |
 | Deposit by card | `debit` | `card` | — | [Pay-in → card](02-pay-in.md#card-deposit) |
 | Payout to bKash | `credit` | `wallet` | `bkash` (or omit) | [Pay-out](03-pay-out.md#examples) |
