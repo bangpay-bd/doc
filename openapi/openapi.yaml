@@ -1,13 +1,13 @@
 openapi: 3.0.3
 info:
   title: BangPay API — Bangladesh (BDT)
-  version: "1.1.0"
+  version: "1.2.0"
   description: |
     Merchant API for deposits (pay-in, `intent: debit`) and payouts
     (pay-out, `intent: credit`) in Bangladesh.
 
     * Method and network are selected by `route_kind` + `route_network`:
-      pay-in `wallet` (bkash / nagad / rocket / upay), `banglaqr` (bkash / nagad), `card`;
+      pay-in `wallet` (bkash / nagad / rocket / upay), `p2c` (bkash / nagad), `banglaqr` (bkash / nagad), `card`;
       pay-out `wallet` (bkash / nagad / rocket / upay), `bank` (bank code).
       `wallet` without `route_network` = `bkash` (backward compatible).
 
@@ -49,7 +49,7 @@ paths:
       description: |
         One endpoint for both directions, selected by `intent`:
 
-        * `debit` — **pay-in**. Redirect the payer to `hosted_url`. Method: `route_kind` `wallet` / `banglaqr` / `card`.
+        * `debit` — **pay-in**. Redirect the payer to `hosted_url`. Method: `route_kind` `wallet` / `p2c` / `banglaqr` / `card`.
         * `credit` — **pay-out** to a wallet (`route_kind: wallet`, `credit_details.wallet_number`)
           or a bank account (`route_kind: bank`, bank code in `route_network`, `credit_details.account_number`).
 
@@ -95,6 +95,30 @@ paths:
                   route_network: nagad
                   holder_account: "01812345678"
                   merchant_ref: order_bd_0002
+                  holder_ref: user_bd_001
+                  callback_uri: https://your-site.com/webhooks/bangpay
+                  return_uri: https://your-site.com/deposit/finished
+              debit_p2c_bkash:
+                summary: Pay-in — P2C (bKash)
+                value:
+                  order_amount: "1000.00"
+                  order_currency: BDT
+                  intent: debit
+                  route_kind: p2c
+                  route_network: bkash
+                  merchant_ref: order_bd_0005
+                  holder_ref: user_bd_001
+                  callback_uri: https://your-site.com/webhooks/bangpay
+                  return_uri: https://your-site.com/deposit/finished
+              debit_p2c_nagad:
+                summary: Pay-in — P2C (Nagad)
+                value:
+                  order_amount: "1000.00"
+                  order_currency: BDT
+                  intent: debit
+                  route_kind: p2c
+                  route_network: nagad
+                  merchant_ref: order_bd_0006
                   holder_ref: user_bd_001
                   callback_uri: https://your-site.com/webhooks/bangpay
                   return_uri: https://your-site.com/deposit/finished
@@ -469,12 +493,12 @@ components:
               enum: [debit]
             route_kind:
               type: string
-              enum: [wallet, banglaqr, card]
-              description: "`wallet` — wallet transfer; `banglaqr` — QR scan in the wallet app; `card` — card payment"
+              enum: [wallet, p2c, banglaqr, card]
+              description: "`wallet` — wallet transfer; `p2c` — payment to a merchant account; `banglaqr` — QR scan in the wallet app; `card` — card payment"
             route_network:
               type: string
               enum: [bkash, nagad, rocket, upay]
-              description: "`wallet`: bkash (default) / nagad / rocket / upay. `banglaqr`: bkash / nagad. `card`: do not send."
+              description: "`wallet`: bkash (default) / nagad / rocket / upay. `p2c`: bkash / nagad. `banglaqr`: bkash / nagad. `card`: do not send."
             holder_account:
               type: string
               description: |
@@ -582,7 +606,7 @@ components:
           $ref: '#/components/schemas/PostingState'
         route_kind:
           type: string
-          description: Payment method from the request (`wallet`, `banglaqr`, `card`, `bank`)
+          description: Payment method from the request (`wallet`, `p2c`, `banglaqr`, `card`, `bank`)
           example: wallet
         route_network:
           type: string
