@@ -24,7 +24,7 @@
 
 | Folder | Requests |
 |---|---|
-| **1. Pay-in (debit)** | Create deposit: bKash, Nagad with `holder_account`, BanglaQR, card → Get state by `payment_id` / `merchant_ref` |
+| **1. Pay-in (debit)** | Create deposit: bKash, Nagad with `holder_account`, P2C (bKash / Nagad), BanglaQR, card → Get state by `payment_id` / `merchant_ref` |
 | **2. Pay-out (credit)** | Create payout: bKash (local and `+880` formats), Nagad, bank account → Get state |
 | **3. Balance** | `GET /partner/ledger_balance` |
 | **4. Disputes** | Escalate with receipt (select a file for `file1` in the *Body* tab first) |
