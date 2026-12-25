@@ -5,7 +5,7 @@ Minimal BangPay Bangladesh client (Python 3.10+, `requests`).
 
     gp = BangPayClient(base_url=os.environ["BANGPAY_BASE_URL"], api_key=os.environ["BANGPAY_API_KEY"])
 
-    # deposit: wallet (bkash / nagad / rocket / upay), banglaqr (bkash / nagad) or card
+    # deposit: wallet (bkash / nagad / rocket / upay), p2c (bkash / nagad), banglaqr (bkash / nagad) or card
     p = gp.create_deposit("1000.00", route_kind="wallet", route_network="nagad",
                           holder_account="01812345678",            # optional
                           merchant_ref="order_bd_0002", holder_ref="user_bd_001",
@@ -33,7 +33,7 @@ WALLET_RULES = {
     "upay": re.compile(r"01[3-9]\d{8}"),
     "rocket": re.compile(r"01[3-9]\d{9}"),   # mobile number + check digit
 }
-DEPOSIT_KINDS = {"wallet", "banglaqr", "card"}
+DEPOSIT_KINDS = {"wallet", "p2c", "banglaqr", "card"}
 
 
 def normalize_wallet(value: str, network: str = "bkash") -> str | None:
