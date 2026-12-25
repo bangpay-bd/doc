@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "BangPay API — Bangladesh (BDT)",
-    "description": "Requests for the BangPay Bangladesh integration: deposits (bKash, Nagad, BanglaQR, card) and payouts (wallets, bank accounts).\n\n**Setup**\n1. Import this collection and the *BangPay BD — Test* environment.\n2. Select the environment and set `apiKey` (your **test** API key).\n3. Set `callbackUri` to your webhook endpoint or a request-bin URL (e.g. webhook.site) to see webhooks.\n4. Run *1. Pay-in → Create deposit*, open `hosted_url`, pay. IDs are saved automatically for the status requests.\n\nEvery request has tests (see *Test Results*). Folder *5. Negative tests* checks error handling.\n\nWebhooks are sent from IP `136.148.218.118` and signed (`signature-v1`, RSA-SHA256). Postman cannot receive them — use your endpoint or a request bin.\n\nFull documentation: https://github.com/bangpay-bd/doc",
+    "description": "Requests for the BangPay Bangladesh integration: deposits (bKash, Nagad, P2C, BanglaQR, card) and payouts (wallets, bank accounts).\n\n**Setup**\n1. Import this collection and the *BangPay BD — Test* environment.\n2. Select the environment and set `apiKey` (your **test** API key).\n3. Set `callbackUri` to your webhook endpoint or a request-bin URL (e.g. webhook.site) to see webhooks.\n4. Run *1. Pay-in → Create deposit*, open `hosted_url`, pay. IDs are saved automatically for the status requests.\n\nEvery request has tests (see *Test Results*). Folder *5. Negative tests* checks error handling.\n\nWebhooks are sent from IP `136.148.218.118` and signed (`signature-v1`, RSA-SHA256). Postman cannot receive them — use your endpoint or a request bin.\n\nFull documentation: https://github.com/bangpay-bd/doc",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -68,7 +68,7 @@
   "item": [
     {
       "name": "1. Pay-in (debit)",
-      "description": "Deposits via hosted payment page: wallet (bKash/Nagad), BanglaQR, card. Docs: https://github.com/bangpay-bd/doc/blob/main/docs/02-pay-in.md",
+      "description": "Deposits via hosted payment page: wallet (bKash/Nagad), P2C (bKash/Nagad), BanglaQR, card. Docs: https://github.com/bangpay-bd/doc/blob/main/docs/02-pay-in.md",
       "item": [
         {
           "name": "Create deposit",
@@ -196,6 +196,138 @@
                   "pm.test('route_kind = wallet', () => pm.expect(d.route_kind).to.eql('wallet'));",
                   "pm.test('route_network = nagad', () => pm.expect(d.route_network).to.eql('nagad'));",
                   "pm.test('holder_account returned', () => pm.expect(d.holder_account).to.be.a('string'));",
+                  "if (d.payment_id) pm.collectionVariables.set('debitPaymentId', d.payment_id);",
+                  "if (d.merchant_ref) pm.collectionVariables.set('debitRef', d.merchant_ref);",
+                  "console.log('posting_state:', d.posting_state, '| payment_id:', d.payment_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create deposit — P2C (bKash)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payments/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "init"
+              ]
+            },
+            "description": "P2C: payment to a merchant account (bKash). `route_network`: `bkash` or `nagad`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_amount\": \"{{depositAmount}}\",\n  \"order_currency\": \"BDT\",\n  \"intent\": \"debit\",\n  \"route_kind\": \"p2c\",\n  \"route_network\": \"bkash\",\n  \"merchant_ref\": \"{{debitRef}}\",\n  \"holder_ref\": \"{{holderRef}}\",\n  \"holder_name\": \"Rahim Uddin\",\n  \"callback_uri\": \"{{callbackUri}}\",\n  \"return_uri\": \"{{returnUri}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('debitRef', 'order_bd_' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "pm.test('HTTP 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('Not an error envelope', () => pm.expect(d.ok).to.not.eql(false));",
+                  "pm.test('Payment object shape', () => {",
+                  "  pm.expect(d).to.include.keys('payment_id', 'merchant_ref', 'posting_state', 'order_amount', 'order_currency');",
+                  "  pm.expect(['received','queued','posted','part_posted','unposted','returned']).to.include(d.posting_state);",
+                  "  pm.expect(d.order_amount).to.be.a('string');",
+                  "  pm.expect(d.order_currency).to.eql('BDT');",
+                  "});",
+                  "pm.test('route_kind = p2c', () => pm.expect(d.route_kind).to.eql('p2c'));",
+                  "pm.test('route_network = bkash', () => pm.expect(d.route_network).to.eql('bkash'));",
+                  "if (d.payment_id) pm.collectionVariables.set('debitPaymentId', d.payment_id);",
+                  "if (d.merchant_ref) pm.collectionVariables.set('debitRef', d.merchant_ref);",
+                  "console.log('posting_state:', d.posting_state, '| payment_id:', d.payment_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create deposit — P2C (Nagad)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payments/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "init"
+              ]
+            },
+            "description": "P2C: payment to a merchant account (Nagad). `route_network`: `bkash` or `nagad`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_amount\": \"{{depositAmount}}\",\n  \"order_currency\": \"BDT\",\n  \"intent\": \"debit\",\n  \"route_kind\": \"p2c\",\n  \"route_network\": \"nagad\",\n  \"merchant_ref\": \"{{debitRef}}\",\n  \"holder_ref\": \"{{holderRef}}\",\n  \"holder_name\": \"Rahim Uddin\",\n  \"callback_uri\": \"{{callbackUri}}\",\n  \"return_uri\": \"{{returnUri}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('debitRef', 'order_bd_' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = pm.response.json();",
+                  "pm.test('HTTP 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "pm.test('Not an error envelope', () => pm.expect(d.ok).to.not.eql(false));",
+                  "pm.test('Payment object shape', () => {",
+                  "  pm.expect(d).to.include.keys('payment_id', 'merchant_ref', 'posting_state', 'order_amount', 'order_currency');",
+                  "  pm.expect(['received','queued','posted','part_posted','unposted','returned']).to.include(d.posting_state);",
+                  "  pm.expect(d.order_amount).to.be.a('string');",
+                  "  pm.expect(d.order_currency).to.eql('BDT');",
+                  "});",
+                  "pm.test('route_kind = p2c', () => pm.expect(d.route_kind).to.eql('p2c'));",
+                  "pm.test('route_network = nagad', () => pm.expect(d.route_network).to.eql('nagad'));",
                   "if (d.payment_id) pm.collectionVariables.set('debitPaymentId', d.payment_id);",
                   "if (d.merchant_ref) pm.collectionVariables.set('debitRef', d.merchant_ref);",
                   "console.log('posting_state:', d.posting_state, '| payment_id:', d.payment_id);"
