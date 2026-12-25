@@ -2,6 +2,7 @@
 # Usage: ./create-deposit.sh [amount] [merchant_ref] [holder_ref]
 # Method / network via env vars (defaults: wallet / bkash):
 #   ROUTE_KIND=wallet   ROUTE_NETWORK=nagad  HOLDER_ACCOUNT=01812345678 ./create-deposit.sh
+#   ROUTE_KIND=p2c      ROUTE_NETWORK=nagad ./create-deposit.sh   # P2C: bkash / nagad
 #   ROUTE_KIND=banglaqr ROUTE_NETWORK=bkash ./create-deposit.sh
 #   ROUTE_KIND=card ./create-deposit.sh               # route_network is not sent for cards
 source "$(dirname "$0")/_common.sh"
