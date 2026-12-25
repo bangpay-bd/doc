@@ -33,6 +33,7 @@ Host-to-host (`silent_mode`) is **not available** for Bangladesh.
 | `route_kind` | `route_network` | What the customer does on the page |
 |---|---|---|
 | `wallet` | `bkash` (default), `nagad`, `rocket`, `upay` | Sends money from the wallet app and enters the TrxID |
+| `p2c` | `bkash`, `nagad` | Pays to a merchant account, following the instructions on the page |
 | `banglaqr` | `bkash`, `nagad` | Scans the BanglaQR code with the wallet app |
 | `card` | — (don't send) | Pays by card |
 
@@ -58,8 +59,8 @@ Content-Type: application/json
 | `order_amount` | string | **yes** | Amount to pay, decimal string with 2 decimals: `"1000.00"` |
 | `order_currency` | string | **yes** | Always `"BDT"` |
 | `intent` | string | **yes** | Always `"debit"` for deposits |
-| `route_kind` | string | **yes** | Payment method: `"wallet"`, `"banglaqr"` or `"card"` |
-| `route_network` | string | depends | Network: `"bkash"`, `"nagad"`, `"rocket"`, `"upay"`. For `wallet` it defaults to `"bkash"` if omitted; for `banglaqr` send it; for `card` don't send it. |
+| `route_kind` | string | **yes** | Payment method: `"wallet"`, `"p2c"`, `"banglaqr"` or `"card"` |
+| `route_network` | string | depends | Network: `"bkash"`, `"nagad"`, `"rocket"`, `"upay"`. For `wallet` it defaults to `"bkash"` if omitted; for `p2c` and `banglaqr` send `"bkash"` or `"nagad"`; for `card` don't send it. |
 | `merchant_ref` | string | **yes** | Your unique order ID, **5–64 characters**. Idempotency key — never reuse it for a different payment. |
 | `holder_ref` | string | **yes** | ID of the payer in your system, **up to 128 characters**. Keep it stable per customer. |
 | `holder_name` | string | no | Payer's name, e.g. `"Rahim Uddin"` |
@@ -286,6 +287,27 @@ curl -X POST https://api-test.bang-pay.link/v1/payments/init \
     "route_network": "nagad",
     "holder_account": "01812345678",
     "merchant_ref": "order_bd_0002",
+    "holder_ref": "user_bd_001",
+    "callback_uri": "https://your-site.com/webhooks/bangpay",
+    "return_uri": "https://your-site.com/deposit/finished"
+  }'
+```
+
+#### P2C deposit
+
+Payment to a merchant account. `route_network` is `bkash` or `nagad`; for Nagad change it to `"nagad"`.
+
+```bash
+curl -X POST https://api-test.bang-pay.link/v1/payments/init \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "order_amount": "1000.00",
+    "order_currency": "BDT",
+    "intent": "debit",
+    "route_kind": "p2c",
+    "route_network": "bkash",
+    "merchant_ref": "order_bd_0005",
     "holder_ref": "user_bd_001",
     "callback_uri": "https://your-site.com/webhooks/bangpay",
     "return_uri": "https://your-site.com/deposit/finished"
