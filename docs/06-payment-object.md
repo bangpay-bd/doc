@@ -21,7 +21,7 @@ The **payment object** is returned by `POST /payments/init`, by `GET /payments/{
 | `merchant_ref` | string | always | Your ID from the request (idempotency key). |
 | `hosted_url` | string \| null | pay-in only | Hosted payment page URL. Not present for payouts. |
 | `posting_state` | string (enum) | always | Current state, see [below](#posting_state-values). |
-| `route_kind` | string | always | Payment method from your request: `wallet`, `banglaqr`, `card`, `bank`. |
+| `route_kind` | string | always | Payment method from your request: `wallet`, `p2c`, `banglaqr`, `card`, `bank`. |
 | `route_network` | string \| null | always (may be `null`) | Network or bank code from your request (`bkash`, `nagad`, …). `null` for `card`. For `wallet` requests sent without it — `bkash`. |
 | `order_amount` | string (decimal) | always | Amount you requested. **Never changes.** |
 | `order_currency` | string | always | `"BDT"` |
