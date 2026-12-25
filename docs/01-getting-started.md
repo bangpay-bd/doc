@@ -87,7 +87,7 @@ The currency is always `"BDT"`. The payment method and network are set by two fi
 
 | Field | Values |
 |---|---|
-| `route_kind` — method | `wallet` (mobile wallet), `banglaqr` (QR pay-in), `card` (card pay-in), `bank` (bank account payout) |
+| `route_kind` — method | `wallet` (mobile wallet), `p2c` (pay-in to a merchant account, bKash / Nagad), `banglaqr` (QR pay-in), `card` (card pay-in), `bank` (bank account payout) |
 | `route_network` — network | `bkash`, `nagad`, `rocket`, `upay`, or a bank code for `bank` |
 
 ```json
@@ -112,7 +112,7 @@ Full matrix, number formats and bank directory: [Payment methods & networks](11-
 
 ### Hosted page vs. host-to-host
 
-For Bangladesh **pay-ins work only through the hosted payment page** (`hosted_url`) — for every method (wallet, BanglaQR, card). Host-to-host mode (`silent_mode`) is **not available** — do not send it and do not try to render payment details yourself.
+For Bangladesh **pay-ins work only through the hosted payment page** (`hosted_url`) — for every method (wallet, P2C, BanglaQR, card). Host-to-host mode (`silent_mode`) is **not available** — do not send it and do not try to render payment details yourself.
 
 ---
 
