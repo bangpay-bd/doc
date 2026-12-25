@@ -4,9 +4,9 @@ Merchant integration guide for accepting deposits (**bKash, Nagad, BanglaQR, car
 
 | Parameter | Value |
 |---|---|
-| **API version** | `v1` (document revision 2026-11-04) |
+| **API version** | `v1` (document revision 2026-12-25) |
 | **Country / currency** | Bangladesh · `BDT` |
-| **Pay-in (deposit)** | bKash, Nagad (wallet transfer), BanglaQR, card — hosted payment page only |
+| **Pay-in (deposit)** | bKash, Nagad (wallet transfer or P2C), BanglaQR, card — hosted payment page only |
 | **Pay-out (withdrawal)** | Server-to-server to bKash / Nagad / Rocket / Upay wallets and bank accounts |
 | **Method selection** | `route_kind` + `route_network` in the request — see [Payment methods & networks](docs/11-payment-methods.md) |
 | **Format** | JSON over HTTPS, Bearer-token auth, RSA-signed webhooks |
@@ -37,7 +37,7 @@ Merchant integration guide for accepting deposits (**bKash, Nagad, BanglaQR, car
    ```
 
 4. **Redirect the payer** to `hosted_url` from the response. The payer pays in the wallet app and enters the TrxID on the page.
-   For Nagad, BanglaQR or cards change `route_kind` / `route_network` — see [Payment methods & networks](docs/11-payment-methods.md).
+   For Nagad, P2C, BanglaQR or cards change `route_kind` / `route_network` — see [Payment methods & networks](docs/11-payment-methods.md).
 5. **Handle the webhook**: verify the `signature-v1` header, update your order from `posting_state`, credit the player **`client_amount`**, reply `200`. (`amount_posted` is the posting on your merchant balance — see [Amounts and fees](docs/06-payment-object.md#amounts-and-fees).)
 
 Then work through the [go-live checklist](docs/10-go-live-checklist.md).
